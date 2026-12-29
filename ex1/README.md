@@ -1,4 +1,4 @@
-# ex1 — Đồng bộ SFN
+# ex1 - Đồng bộ SFN
 
 Mở terminal tại thư mục `ex1`, biên dịch:
 
