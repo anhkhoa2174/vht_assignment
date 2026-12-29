@@ -1,4 +1,4 @@
-# ex3 — Paging với tải lớn
+# ex3 - Paging với tải lớn
 
 Giống ex2, nhưng AMF tự gửi Paging liên tục, `ue_id` random từ 0 đến 999.
 
