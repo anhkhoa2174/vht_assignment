@@ -14,48 +14,46 @@ void increase_sfn(){
     //printf("increasing SFN, sfn = %u\n", UE_sfn);
 }
 
-uint16_t receive_msg(int sock){
-    uint8_t buf[sizeof(struct Paging)];
-    ssize_t n = recv(sock, buf, sizeof(buf), MSG_DONTWAIT);
-
-    if (n == sizeof(struct MIB)) {
-        struct MIB *mib = (struct MIB*)buf;
-        return ntohs(mib->sfn_value);
-    }
-    if (n == sizeof(struct Paging)) {
-        struct Paging p;
-        memcpy(&p, buf, sizeof(p));              
-        if (ntohl(p.message_type) == 100 && ntohl(p.tac) == 100
-            && ntohl(p.ue_id) == my_id) {
-            printf("UE %u is paged, cn = %u, sfn = %u\n",
-                   my_id, ntohl(p.cn_domain), UE_sfn);
-        }
-    }
-    return NO_MIB;        // no MIB sent in this turn
-}
-
 // uint16_t receive_msg(int sock){
-//     uint16_t sfn = NO_MIB;
 //     uint8_t buf[sizeof(struct Paging)];
-//     ssize_t n;
+//     ssize_t n = recv(sock, buf, sizeof(buf), MSG_DONTWAIT);
 
-//     while ((n = recv(sock, buf, sizeof(buf), MSG_DONTWAIT)) > 0) {   // đọc đến hết
-//         if (n == sizeof(struct MIB)) {
-//             struct MIB *mib = (struct MIB*)buf;
-//             sfn = ntohs(mib->sfn_value);           // nhớ lại, chưa return
-//         }
-//         if (n == sizeof(struct Paging)) {
-//             struct Paging p;
-//             memcpy(&p, buf, sizeof(p));
-//             if (ntohl(p.message_type) == 100 && ntohl(p.tac) == 100
-//                 && ntohl(p.ue_id) == my_id) {
-//                 printf("UE %u is paged, cn = %u, sfn = %u\n",
-//                        my_id, ntohl(p.cn_domain), UE_sfn);
-//             }
+//     if (n == sizeof(struct MIB)) {
+//         struct MIB *mib = (struct MIB*)buf;
+//         return ntohs(mib->sfn_value);
+//     }
+//     if (n == sizeof(struct Paging)) {
+//         struct Paging p;
+//         memcpy(&p, buf, sizeof(p));              
+//         if (ntohl(p.message_type) == 100 && ntohl(p.tac) == 100
+//             && ntohl(p.ue_id) == my_id) {
+//             printf("UE %u is paged, cn = %u, sfn = %u\n",
+//                    my_id, ntohl(p.cn_domain), UE_sfn);
 //         }
 //     }
-//     return sfn;
+//     return NO_MIB;        // no MIB sent in this turn
 // }
+
+uint16_t receive_msg(int sock){
+    uint16_t sfn = NO_MIB;
+    uint8_t buf[sizeof(struct Paging)];
+    ssize_t n;
+
+    while ((n = recv(sock, buf, sizeof(buf), MSG_DONTWAIT)) > 0) {   // đọc đến hết
+        if (n == sizeof(struct MIB)) {
+            struct MIB *mib = (struct MIB*)buf;
+            sfn = ntohs(mib->sfn_value);           // nhớ lại, chưa return
+        }
+        if (n == sizeof(struct Paging)) {
+            struct Paging p;
+            memcpy(&p, buf, sizeof(p));
+            if (ntohl(p.message_type) == 100 && ntohl(p.tac) == 100 && ntohl(p.ue_id) == my_id) {
+                printf("UE %u is paged, cn = %u, sfn = %u\n", my_id, ntohl(p.cn_domain), UE_sfn);
+            }
+        }
+    }
+    return sfn;
+}
 
 void sync_sfn(uint16_t sfn){
     UE_sfn = sfn;
