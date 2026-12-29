@@ -1,4 +1,4 @@
-# ex2 — Mô phỏng Paging
+# ex2 - Mô phỏng Paging
 
 Mở terminal tại thư mục `ex2`, biên dịch:
 
