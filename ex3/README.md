@@ -1,6 +1,6 @@
 # ex3 - Paging với tải lớn
 
-Giống ex2, nhưng AMF tự gửi Paging liên tục, `ue_id` random từ 0 đến 999.
+Giống ex2, nhưng AMF tự gửi Paging liên tục, `ue_id` chạy lần lượt từ 0 đến 999 rồi lặp lại.
 
 ```bash
 gcc -o gNodeB gNodeB.c

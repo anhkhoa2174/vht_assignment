@@ -1,5 +1,7 @@
 #include "data.h"
 #include <stdbool.h>
+#include <errno.h>
+#include <fcntl.h>
 #include <string.h>
 #define MAX_PENDING 100
 
@@ -38,9 +40,18 @@ struct sockaddr_in make_addr(uint32_t ip, uint16_t port) {
 }
 
 // --------- check complete Paging datagram ---------
-bool receive_complete_paging(int sock, struct Paging *paging) {
-    ssize_t n = recv(sock, rx_buffer + total_byte, sizeof(rx_buffer) - total_byte, MSG_DONTWAIT);
-    if (n <= 0){
+bool receive_complete_paging(int *sock, struct Paging *paging) {
+    if (*sock < 0) return false;      // no AMF
+
+    ssize_t n = recv(*sock, rx_buffer + total_byte, sizeof(rx_buffer) - total_byte, MSG_DONTWAIT);
+    if (n < 0 && (errno == EAGAIN || errno == EINTR)) {
+        return false;                 // no data yet
+    }
+    if (n <= 0) {                     // AMF disconnected
+        printf("AMF disconnected\n");
+        close(*sock);
+        *sock = -1;
+        total_byte = 0;               // drop partial message
         return false;
     }
     total_byte += n;
@@ -65,6 +76,7 @@ int main(){
     listen(listen_sock, 1);                        
     int amf_sock = accept(listen_sock, NULL, NULL); 
     printf("connected to AMF\n");
+    fcntl(listen_sock, F_SETFL, O_NONBLOCK);   // non-blocking accept
     // ---------- end ----------
 
 
@@ -80,7 +92,15 @@ int main(){
     struct sockaddr_in ue = make_addr(INADDR_LOOPBACK, 5001);   // 127.0.0.1
     // ---------- end ----------
 
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);     // start time
+
     while (1) {
+        if (amf_sock < 0) {                     // reconnect AMF
+            amf_sock = accept(listen_sock, NULL, NULL);
+            if (amf_sock >= 0) printf("connected to AMF\n");
+        }
+
         if (gNodeB_sfn % 8 == 0) {
             for (int i = 0; i < 3; i++) {
                 ue.sin_port = htons(5001 + i);
@@ -91,7 +111,7 @@ int main(){
         // ---------- process Paging datagram and save ----------
         struct Paging p;
 
-        if (receive_complete_paging(amf_sock, &p) &&
+        if (receive_complete_paging(&amf_sock, &p) &&
             ntohl(p.message_type) == 100) {
             printf("got Paging, ue_id = %u\n", ntohl(p.ue_id));
             if (count < MAX_PENDING) pending[count++] = p;
@@ -112,7 +132,7 @@ int main(){
             }
         }
 
-        usleep(10000);          // every 10ms, SFN increases by 1
+        wait_next_tick(&next);  // 10 ms per SFN
         increase_sfn();
     }
     return 0;

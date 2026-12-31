@@ -22,6 +22,9 @@ int main(){
     //ue.sin_port = htons(5001);                    // port
     ue.sin_addr.s_addr = inet_addr("127.0.0.1");  // IP
 
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);     // start time
+
     while (1) {
         if (gNodeB_sfn % 8 == 0) {
             for (int i = 0; i < 3; i++) {
@@ -29,7 +32,7 @@ int main(){
                 send_mib(sock, &ue);         // send MIB every 80ms
             }
         }
-        usleep(10000);          // every 10ms, SFN increases by 1
+        wait_next_tick(&next);  // 10 ms per SFN
         increase_sfn();
     }
     return 0;

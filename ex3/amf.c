@@ -1,6 +1,4 @@
 #include "data.h"
-#include <stdlib.h>     // rand, srand
-#include <time.h>       // time
 
 // ===== send NGAP Paging to gNodeB =====
 void send_ngap_paging(int sock, uint32_t id, uint32_t cn, struct sockaddr_in *addr){
@@ -29,11 +27,11 @@ int main(){
     printf("connected to gNodeB\n");
     // ---------- end ----------
 
-    // ---------- read "ue_id cn_domain" and send Paging ----------
-    srand(time(NULL));                 
+    // ---------- send Paging ----------
+    uint32_t id = 0;
     while (1) {
-        uint32_t id = rand() % 1000;    //?
         send_ngap_paging(sock, id, 100, &gnb);
+        id = (id + 1) % 1000;    // next UE
         usleep(2000);
     }
     // ---------- end ----------

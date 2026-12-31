@@ -43,6 +43,9 @@ int main(int argc, char *argv[]){
         return 1;
     }
 
+    struct timespec next;
+    clock_gettime(CLOCK_MONOTONIC, &next);     // start time
+
     while (1) {
         uint16_t sfn = receive_mib(sock);
         if (!synced && sfn != NO_MIB) {
@@ -54,7 +57,7 @@ int main(int argc, char *argv[]){
             sync_sfn(sfn);
             ticks = 0;
         }
-        usleep(10000);          // every 10ms, SFN increases by 1
+        wait_next_tick(&next);  // 10 ms per SFN
         increase_sfn();
         ticks ++;
     }
