@@ -69,7 +69,13 @@ int main(){
 
 
     // ---------- Set up UE socket (UDP) ----------
-    int ue_sock = socket(AF_INET, SOCK_DGRAM, 0);  
+    int ue_sock = socket(AF_INET, SOCK_DGRAM, 0);
+
+    struct sockaddr_in gnb_udp = make_addr(INADDR_ANY, 5000);
+    if (bind(ue_sock, (struct sockaddr*)&gnb_udp, sizeof(gnb_udp)) < 0) {
+        perror("UDP bind");
+        return 1;
+    }
 
     struct sockaddr_in ue = make_addr(INADDR_LOOPBACK, 5001);   // 127.0.0.1
     // ---------- end ----------
